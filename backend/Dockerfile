@@ -27,14 +27,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # --- Patch ragas's dead VertexAI import (see README for context) ---
 # Same one-line fix applied locally to eval_venv — done here at build time
 # so it survives every deploy without manual intervention.
-RUN python -c "\
-import ragas, os; \
-path = os.path.join(os.path.dirname(ragas.__file__), 'llms', 'base.py'); \
-content = open(path).read(); \
-old = 'from langchain_community.chat_models.vertexai import ChatVertexAI'; \
-new = 'try:\n    from langchain_community.chat_models.vertexai import ChatVertexAI\nexcept ImportError:\n    class ChatVertexAI:\n        pass'; \
-open(path, 'w').write(content.replace(old, new)) if old in content else None \
-"
+COPY patch_ragas.py .
+RUN python patch_ragas.py
 
 COPY . .
 
