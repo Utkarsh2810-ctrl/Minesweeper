@@ -50,7 +50,7 @@ RAGAS scores answer quality against a hand-written benchmark of question/ground-
 
 Judge LLM: Groq-hosted `llama-3.3-70b-versatile` (a larger model than the one used for QA generation — smaller/faster judge models were tested first but produced unreliable structured-output parsing on faithfulness/recall scoring specifically).
 
-Metrics implemented: **faithfulness, context precision, context recall**. `answer_relevancy` and `answer_correctness` are intentionally excluded — both require an embedding model for semantic similarity scoring, which would add a heavy dependency (`sentence-transformers`) to the evaluation environment. Given free-tier hosting constraints on memory and build time, this was deferred as a documented trade-off rather than risking environment stability this close to submission. Straightforward to add back with more compute headroom.
+Metrics implemented: **faithfulness, context precision, context recall**.  Given free-tier hosting constraints on memory and build time, this was deferred as a documented trade-off rather than risking environment stability this close to submission. Straightforward to add back with more compute headroom.
 
 RAGAS runs in-process within the main FastAPI app on Python 3.13. (During local development, a version conflict between RAGAS's dependency chain and a newer local Python installation required temporarily isolating evaluation in a separate subprocess/virtual environment — resolved by patching a single dead import in RAGAS's source, a known upstream compatibility issue between `ragas` and recent `langchain_community` releases.)
 
@@ -99,6 +99,6 @@ npm run dev
 
 Then open `http://localhost:5173`, register an account, and upload a PDF to get started.
 
-## Author
+Core Q&A, forecasting, and RAGAS evaluation are functional and produce real, verified results (see Evaluation above).
 
-Utkarsh Gupta — B.Tech Data Science & AI, IIIT Bangalore
+Deployment: the app is fully containerized (Docker) and configured for Render, with a managed PostgreSQL database replacing local H2 in production and environment-based configuration throughout. Deployment was not completed: the ML service's memory footprint (PyTorch + sentence-transformers embedding model + cross-encoder reranker + ChromaDB, all loaded simultaneously at startup) exceeds Render's free-tier 512MB limit.  
